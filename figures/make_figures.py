@@ -46,3 +46,49 @@ a2.set_ylim(0,2.2); a2.set_xlabel("denominator bound B"); a2.set_ylabel("targets
 a2.set_title("Doubles grow like √log B",loc="left",fontweight="bold",fontsize=11); a2.legend(frameon=False,fontsize=8,loc="upper left")
 fig.tight_layout(); fig.savefig(out/"fig2_counts.png"); plt.close(fig)
 print("ok")
+
+# Figure 0: what the problem asks, drawn for A = 899
+fig,axs=plt.subplots(2,1,figsize=(9,3.6),dpi=160)
+for ax,(x,y) in zip(axs,((682,217),(609,290))):
+    d=x-y
+    ax.barh(1,x,color=TEAL,height=0.55); ax.barh(1,y,left=x,color=AMBER,height=0.55)
+    ax.text(x/2,1,f"x = {x}",ha="center",va="center",color="white",fontweight="bold")
+    ax.text(x+y/2,1,f"y = {y}",ha="center",va="center",color="white",fontweight="bold")
+    ax.barh(0.3,d,color=SOFT,height=0.4); ax.text(d/2,0.3,f"x − y = {d}",ha="center",va="center",color="white",fontsize=9)
+    q=f"899/{x} + 899/{y} + 899/{d} = 17081/2310 ≈ 7.394"
+    ax.text(905,0.65,q,va="center",fontsize=9.5,color=INK)
+    ax.set_xlim(0,1600); ax.set_ylim(0,1.4); ax.axis("off")
+axs[0].set_title("Cut 899 into two parts, divide 899 by each part and by their difference, then add",loc="left",fontweight="bold",fontsize=11)
+fig.tight_layout(); fig.savefig(out/"fig0_the_problem.png"); plt.close(fig)
+
+# Figure 3: the elliptic curve behind the doubles
+import cypari2
+pari=cypari2.Pari()
+E=pari.ellinit([0,1,0,-2,1]); P=pari('[1,1]'); T=pari('[0,1]')
+def valid(Q):
+    if len(Q)==1: return False
+    u=Fr(str(Q[0])); v=Fr(str(Q[1]))
+    if u*(u-1)==0: return False
+    p=(v-1)/(u*(u-1))
+    if p<=1: return False
+    w=(2*u-1)*p*p-1
+    r=(p*p-2*p-1+w)/(2*(p-1)); s=(p*p-2*p-1-w)/(2*(p-1))
+    return r>1 and s>1 and r!=s
+fig,ax=plt.subplots(figsize=(7.5,5),dpi=160)
+us=np.linspace(-2.2,3.2,4000); rhs=us**3+us**2-2*us+1; m=rhs>=0
+ax.plot(us[m],np.sqrt(rhs[m]),color=INK,lw=1.6); ax.plot(us[m],-np.sqrt(rhs[m]),color=INK,lw=1.6)
+pts_ok=[];pts_bad=[]
+for n in range(-6,7):
+    for j in range(3):
+        Q=pari.elladd(E,pari.ellmul(E,P,n),pari.ellmul(E,T,j))
+        if len(Q)==1: continue
+        u,v=float(Q[0]),float(Q[1])
+        if abs(u)>3.2 or abs(v)>6: continue
+        (pts_ok if valid(Q) else pts_bad).append((u,v))
+if pts_bad: ax.scatter(*zip(*pts_bad),s=22,color=SOFT,zorder=4,label="rational point, no valid pair")
+if pts_ok: ax.scatter(*zip(*pts_ok),s=60,color=AMBER,zorder=5,label="rational point giving two splits")
+ax.set_xlim(-2.3,3.3); ax.set_ylim(-6,6); ax.axhline(0,color=GREY if 'GREY' in globals() else "#c9d1d8",lw=0.5)
+ax.set_xlabel("u"); ax.set_ylabel("v"); ax.legend(frameon=False,fontsize=9,loc="upper left")
+ax.set_title("v² = u³ + u² − 2u + 1: every double target is a point on this curve",loc="left",fontweight="bold",fontsize=11)
+fig.tight_layout(); fig.savefig(out/"fig3_curve.png"); plt.close(fig)
+print("ok2", len(pts_ok), len(pts_bad))

@@ -12,6 +12,8 @@ The problem is Problem 25 in the arithmetic treatise that Ibn al-Khawwām comple
 
 Take a number A and cut it into two pieces x and y. Divide A by the larger piece, by the smaller piece, and by their difference, and add the three answers. Problem 25 asks: for a given total, which cut gives it?
 
+![Cutting 899 two ways and getting the same total](figures/fig0_the_problem.png)
+
 The total depends only on the ratio r = x/y of the two pieces, so one number A can stand in for all. The question this note answers is how often two different cuts give exactly the same rational total.
 
 ![The total as a function of the ratio, with two cuts of 899 giving the same total](figures/fig1_two_splits.png)
@@ -26,6 +28,23 @@ For A = 899, the cuts 682 + 217 and 609 + 290 both give 17081/2310. Among all to
 - **How rare they are.** The number of possible totals with denominator at most B grows like a constant times B^(2/3). The number with two cuts grows only like √(log B), so the next double after 17081/2310 has a denominator above ten million.
 - **A divisibility rule.** Every total with two cuts has denominator divisible by 6.
 
+### How the argument runs
+
+```mermaid
+flowchart LR
+  A["A cut x + y<br/>(only the ratio r = x/y matters)"] --> B["total t = r + 3 + 1/r + 2/(r − 1)"]
+  B --> C{"How many ratios r<br/>give the same t?"}
+  C -->|"none or one"| D["the usual case"]
+  C -->|"two"| E["a rational point<br/>on an elliptic curve"]
+  C -->|"three"| F["impossible"]
+  E --> G["every rational point is a multiple<br/>of P = (1, 1), shifted by T = (0, 1)<br/>(rank one, torsion of order 3)"]
+  G --> H["doubles are rare:<br/>about √(log B) of them up to B"]
+```
+
+Every rational point on the curve below comes from adding the point (1, 1) to itself some number of times, possibly shifted by the point (0, 1). Only the points in a narrow window give two real, valid cuts; those are marked in amber.
+
+![The elliptic curve and which of its points give two cuts](figures/fig3_curve.png)
+
 ![Counts of possible totals and of doubles](figures/fig2_counts.png)
 
 The right-hand panel shows why the doubles are hard to find by search. At a bound of ten million the main term predicts about 0.6, and the actual count is 1.
@@ -35,7 +54,7 @@ The right-hand panel shows why the doubles are hard to find by search. At a boun
 | Path | Contents |
 |---|---|
 | `ibn-al-khawwam-problem-25.pdf` / `.tex` | the note |
-| `figures/` | the two figures and `make_figures.py` |
+| `figures/` | the four figures and `make_figures.py` |
 | `scripts/splits.py` | the 899 example, the denominator formula, exact counts up to 10^7 |
 | `scripts/curve.py` | the map to the curve and back, rank, torsion and height in PARI/GP |
 | `scripts/doubles.py`, `scripts/muU.py` | doubles from the group law, the measure µ(U) and the predicted counts |
