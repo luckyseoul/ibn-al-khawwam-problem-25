@@ -1,0 +1,5 @@
+mu(U) ~ 0.06573
+B=10000: predicted D(B) ~ 0.48
+B=1e+07: predicted D(B) ~ 0.63
+B=1e+20: predicted D(B) ~ 1.07
+B=1e+100: predicted D(B) ~ 2.39

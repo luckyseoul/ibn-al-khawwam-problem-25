@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.85in,bottom=0.75in,left=0.95in,right=0.95in,headsep=14pt,headheight=14pt,footskip=26pt]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{RGB}{22,46,67}
+\definecolor{teal}{RGB}{7,107,103}
+\definecolor{soft}{RGB}{88,104,118}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\notesection}{}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{ink}\hrule height 0.4pt}}
+\fancyhead[L]{\sffamily\bfseries\small\color{teal}\MakeUppercase{\notesection}}
+\fancyhead[R]{\sffamily\small\color{soft}RESEARCH NOTE\quad/\quad 16 DECEMBER 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Independent draft \ $\cdot$ \ Historical priority unverified}
+\fancyfoot[R]{\sffamily\bfseries\small\color{teal}\thepage}
+\newcounter{secn}
+\newcommand{\pagetitle}[1]{\par\needspace{8\baselineskip}\vspace{12pt}\refstepcounter{secn}{\sffamily\bfseries\Large\color{ink}\arabic{secn}\quad #1\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\needspace{5\baselineskip}\vspace{4pt}{\sffamily\bfseries\color{teal}#1\par}}
+\newcommand{\pagenote}[1]{}
+\newcommand{\thm}{\textbf{Theorem.}\ }
+\newcommand{\den}{\operatorname{den}}
+\newcommand{\hh}{\widehat h}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\NOR}{\operatorname{NOR}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\usepackage{needspace}
+\newcommand{\notetitle}[2]{{\raggedright\sffamily\bfseries\huge\color{ink}#1\par}\vspace{8pt}{\small\color{soft}\sffamily 16 December 2026\par}\vspace{10pt}
+{\setlength{\leftskip}{1.5em}\setlength{\rightskip}{1.5em}\small\textbf{Abstract.}\ #2\par}\vspace{4pt}}
+\newcommand{\notesrefs}[2]{\par\vspace{12pt}{\sffamily\bfseries\Large\color{ink}Notes\par}\vspace{2pt}{\small #1\par}\vspace{6pt}{\sffamily\bfseries\large\color{ink}References\par}\vspace{2pt}{\small\begin{enumerate}\setlength{\itemsep}{1pt}#2\end{enumerate}\par}}
+
+\begin{document}
+\renewcommand{\notesection}{Ibn al-Khaww\=am, Problem 25}
+\thispagestyle{fancy}
+\notetitle{Two rational splits in Ibn al-Khaww\=am's Problem~25}{Problem~25 of Ibn al-Khaww\=am's 1277 treatise asks to split a number $A$ into two parts so that $A$ divided by each part and by their difference gives a prescribed sum. The sum depends only on the ratio of the parts. This note gives an exact test for every rational target, shows that targets with zero, one and two rational splits are each dense, and connects the doubles to the rank-one elliptic curve 124.a1. Attainable targets of reduced denominator at most $B$ number $CB^{2/3}+O(\sqrt B)$, those with two splits grow like $\sqrt{\log B}$, and every such denominator is divisible by six. The least one is $17081/2310$.}
+\pagetitle{Two ways to split 899}
+In January 1277, Ibn al-Khaww\=am completed an arithmetic treatise listing 33 problems. Problem 25 asks for a split of a given number into two parts so that dividing the original number by each part and by their difference gives three quotients with a prescribed sum.
+
+For instance, take $A=899$. These two splits give exactly the same answer.
+\[
+899 = 682+217 = 609+290,\qquad
+\frac{899}{682}+\frac{899}{217}+\frac{899}{465}=\frac{899}{609}+\frac{899}{290}+\frac{899}{319}=\frac{17081}{2310}.
+\]
+This is the \textbf{only attainable target with two rational splits} among those of reduced denominator at most $10^7$. Nevertheless, such targets are dense throughout the interior of the attainable real range. Sections 2--4 prove this and quantify their rarity.
+
+\sub{An exact test for every rational target}
+Take $A\in\Q_{>0}$ and require $x+y=A$, $x>y>0$, with both parts rational. The target $t$ depends only on $r=x/y>1$. In fact
+\[
+t=f(r)=\frac{A}{x}+\frac{A}{y}+\frac{A}{x-y}=r+3+\frac1r+\frac{2}{r-1}.
+\]
+Write $r=a/b$ in lowest terms. Then
+\begin{equation}\label{eq:den}
+t=\frac{a^3+2a^2b-b^3}{ab(a-b)},\qquad \boxed{\den(t)=\frac{ab(a-b)}{\gcd(a-b,2)}}.
+\end{equation}
+The numerator is coprime to $a$ and $b$. Modulo $a-b$ it is $2b^3$, proving \eqref{eq:den}. For a target of denominator $q$, test all $a>b>0$ with $ab\mid q$ and $\gcd(a,b)=1$. Keep each pair with $f(a/b)=t$. The complete list of splits is $A(a,b)/(a+b)$. Since $a\ge 2$, $\den(t)\ge 2$, so no integer target is attainable.
+
+For a full enumeration through $q\le B$, write $d=a-b$. It suffices to loop over $b\le\sqrt{2B}$ and $d\le\sqrt{2B/b}$, since $bd(b+d)\le 2B$. The exact check in \texttt{verify\_splits.py} gives 85{,}327 ratios and 85{,}326 values at $B=10^7$.
+
+\sub{What the two counts measure}
+For each fixed total there are infinitely many rational splits. Formula \eqref{eq:den} makes their enumeration by output denominator finite, even though there are infinitely many rational numbers of any fixed denominator. The ratios $22/7$ and $21/10$ give the two splits above because $899=29\cdot31$. The first ratio divides the total into 29 units of 31 each. The second uses 31 units of 29 each.
+
+
+
+\pagetitle{When two different ratios work}
+\thm In every open interval contained in $(\min_{r>1}f(r),\infty)$, there are rational targets with exactly zero, one and two rational splits, each occurring densely. There can never be more than two.
+
+Indeed $f''(r)=2/r^3+4/(r-1)^3>0$ and $f$ diverges at both ends. Every real target above the minimum has two preimages in $(1,\infty)$. Clearing denominators gives
+\[ g_t(z)=z^3+(2-t)z^2+tz-1=0. \]
+For rational $t\equiv1\pmod 3$ with denominator prime to 3, the reduction has no root. Any rational root would be integral at 3 since $g_t$ is monic. For the one-split case, take rational $r>1$ congruent to 2 modulo 3. Then $t=f(r)\equiv0$, and $g_t$ reduces to $(z-2)(z^2+z+2)$ with irreducible quadratic factor. Hence $r$ is its only rational root over $\Q$. Either specified residue class is dense on the real line by using arbitrarily large denominators prime to 3. Continuity of $f$ proves both density claims.
+
+\sub{An elliptic curve gives every double}
+For distinct $r,s>1$ with $f(r)=f(s)$, put $p=rs$, $w=(r-s)(p-1)$. Factoring out $r-s$ gives $(p-1)(r-1)(s-1)=2p$, whence
+\[ r+s=\frac{p^2-2p-1}{p-1},\qquad w^2=p^4-8p^3+10p^2+1. \]
+Put $u=(w+1+p^2)/(2p^2)$ and $v=1+pu(u-1)$. Substitution gives
+\[ u(u-1)p^2+2p=u+2,\qquad E:\ v^2=u^3+u^2-2u+1. \]
+The inverse is
+\[ p=\frac{v-1}{u(u-1)},\quad w=(2u-1)p^2-1,\quad r,s=\frac{p^2-2p-1\pm w}{2(p-1)}. \]
+The two signs give the two entries in order. Retain only $p>1$ and distinct $r,s>1$. Neither $u=0$ nor $u=1$ occurs for a valid pair, since they force $p=1$ or $3/2$ and the latter gives a negative sum.
+
+The cubic defining $E$ has discriminant $-31$, so $E(\R)$ is a connected circle group. Its rational points are $nP+jT$ for $P=(1,1)$ of infinite order and $T=(0,1)$ of order three. Multiples of $P$ are dense by irrational rotation. Each interval under consideration pulls back to a nonempty open subset of this circle by the inverse formulas. This proves the final density claim.
+
+The two orders of a double pair have opposite $w$. In particular the example in Section~1 gives $p=33/5$ and $w=\pm146/25$. For any pair the third root of $g_t$ is $1/p$, since the product of all three roots is one. It lies below one and cannot give another admissible ratio.
+
+
+
+\pagetitle{How rare are the double answers?}
+Let $N(B)$ count distinct attainable rational targets of reduced denominator at most $B$, and $D(B)$ those with two rational splits. Let $U$ be the open subset of $E(\R)$ passing the inverse tests in Section~2, and $\mu$ normalized Haar measure on that circle. Write $h(a/b)=\log\max(|a|,b)$ in lowest terms and normalize the canonical height by $h(u(Q))=2\hh(Q)+O(1)$. Then
+\begin{equation}\label{eq:count}
+\begin{aligned}
+N(B)&=CB^{2/3}+O(\sqrt B),\quad C=\frac{2+2^{2/3}}{\pi^2}\int_0^1[x(1-x)]^{-2/3}\,dx,\\
+D(B)&\sim 3\mu(U)\sqrt{\frac{\log B}{6\hh(P)}}.
+\end{aligned}
+\end{equation}
+
+\sub{Counting the ratios}
+The region $bd(b+d)\le X$, $b,d>0$ has area $JX^{2/3}$, with $J$ half the integral in \eqref{eq:count}, using $x=b/(b+d)$ and $b+d$ as coordinates. In either parity class of $d$, the lattice count is half this area plus $O(\sqrt X)$ for $X\ge1$. Indeed the portions with either coordinate below one have area $O(\sqrt X)$ by integrating $\sqrt{X/b}$ or $\sqrt{X/d}$. The remaining decreasing boundary spans at most $\sqrt X$ in each coordinate, so rounding columns and endpoints costs $O(\sqrt X)$.
+
+M\"obius inversion for odd $d$ uses odd common divisors $m\le X^{1/3}$ and scale $X/m^3$. Its density is $\frac12\prod_{\ell>2,\ \ell\text{ prime}}(1-\ell^{-2})=4/\pi^2$. The error sums since $\sum m^{-3/2}<\infty$ and extending the main sum costs $O(X^{1/3})$. Subtracting from the full coprime density $6/\pi^2$ gives $2/\pi^2$ for even $d$. Use $X=B,2B$ respectively. Subtract $D(B)$ once for duplicate targets.
+
+\sub{Counting the doubles}
+For $Q=nP+jT\in U$, the other point $Q'$ with the same $p$ lies on $v=(u+2)/p-1$ through $(-2,-1)$. Thus $Q'=(-2,1)-Q$ by the chord rule. For $p=a/b$ reduced, their $u$-coordinates solve the primitive quadratic
+\[ a^2u^2-(a^2+b^2)u+2ab-2b^2=0. \]
+Its log coefficient height equals the sum of the root heights up to $O(1)$ by factoring into primitive linear factors and comparing norms. Hence $2h(p)=4n^2\hh(P)+O(|n|+1)$. The third root of $g_t$ is $1/p$, so $h(t)=3h(p)+O(1)$ by \eqref{eq:den} applied to $1/p$, or by the degree-three height formula.
+
+For clarity, the line above follows from $(v-1)(v+1)=u(u-1)(u+2)$. Substitution into the cubic and cancellation of $u+2$ gives the displayed quadratic. Its two roots correspond to the two orders of the pair. Their individual log heights sum to twice $h(p)$ up to $O(1)$ since its largest coefficient is $a^2+b^2$. The height comparison for the factors follows from Gauss's lemma and compactness after normalizing both linear factors to have maximum coefficient one. The product never vanishes identically on this compact set.
+
+Finally $Q'$ differs from $-Q$ by a fixed point, so its free index is $-n+O(1)$ and its canonical height is $n^2\hh(P)+O(|n|+1)$.
+
+
+
+\pagetitle{From height to the actual denominator}
+Writing $H=\hh(P)>0$, we have proved $h(t)=6Hn^2+O(|n|+1)$. On any closed arc inside $U$, the function $t$ is bounded and greater than one. Thus $\log\den(t)=6Hn^2+O(|n|+1)$ uniformly there. For each of the three values of $j$, the indices counted on this arc satisfy
+\[ |n|\le L+O(1),\qquad L=\sqrt{\log B/(6H)}, \]
+with all indices up to $L-O(1)$ included whenever their points are on the arc.
+
+The open set $U$ is a finite union of arcs, since it is given by rational functions and strict polynomial inequalities on a compact real algebraic curve. Its measure is positive by the example in Section~1. Irrational rotation equidistributes $nP+jT$ on the circle for each fixed $j$. Thus an inner union of closed arcs of measure $m$ contributes $6mL+o(L)$ ordered pairs.
+
+To justify discarding the ends, equation \eqref{eq:den} gives $a(a-1)\le 2B$ because $b(a-b)\ge a-1$. The numerator of the target is at most $3a^3$, giving $h(t)\le\frac32\log B+O(1)$ even on the omitted arcs. Consequently all their indices satisfy $|n|\le 2L$ for large $B$. Equidistribution bounds their contribution by $O((\mu(U)-m)L)+o(L)$. Let $m$ tend to $\mu(U)$. Each double contributes exactly two ordered pairs, proving \eqref{eq:count}.
+
+The asymptotic for $D(B)$ carries no rate, and the $O(|n|)$ height error makes it converge very slowly. Numerically $\mu(U)\approx0.066$ and $H\approx0.2601$, so the main term is about $0.6$ at $B=10^7$, where $D(10^7)=1$, and still below one at $B=10^{13}$, below which both examples above already lie.
+
+\sub{An exact divisibility condition}
+Every double target has denominator divisible by \textbf{six}. For such a target all three roots of $g_t$ are rational and have product one. Formula \eqref{eq:den} applies also to the third root between zero and one if the absolute difference is used. If the denominator were odd, each reduced root $a/b$ would have $a,b$ odd and $a-b$ divisible by 2 exactly once. All three would therefore be $3\bmod 4$, contradicting their product.
+
+If the denominator were prime to 3, the cubic would split completely modulo 3. Neither 0 nor 1 is a root, so all three roots would have to be $-1$. But the constant term of $(z+1)^3$ differs from that of $g_t$ modulo 3. This proves the claim. It is sharp as a common divisor, since
+\[ f(33436/3723)=f(35241/27649)=\frac{45653086442605}{3698740440564} \]
+and the gcd of this denominator and 2310 is 6.
+\notesrefs{The date is from Fazl\i o\u glu [1]; the problem is discussed in Rashed [3], and Derouiche [2] states it as $x+y=a$, $a/x+a/y+a/(x-y)=b$ and records no solution. Ibn al-Khaww\=am posed a problem and made no assertion of impossibility; the rational multiplicity questions here are extensions. The group computation in Section~2 is due to Blanc, Canci and Elkies [4], in coordinates translated by $u=x+1$; the regulator $0.52053\ldots$ listed in [5] equals the height of $P$, so $P$ generates the free part. In the normalization of Section~3, $\hh(P)=0.26013\ldots$, half the value listed in [5] and returned by PARI/GP. Standard height facts used are the bounded difference with the na\"ive height and quadraticity of the canonical height [6]. To reproduce the first example from the source bundle, run \texttt{python3 verify\_splits.py 17081/2310 899}; run without arguments for the exhaustive denominator check, which also tests both directions of the curve maps at rational points and checks the second example with denominator 3\,698\,740\,440\,564. The finite calculation is used only for the first example's minimality; the density and counting arguments hold for the full rational range. The arguments have not been peer reviewed.}{\item \.I.~Fazl\i o\u glu, \emph{\.Ibn\"u'l-Havv\^am}, T\"urkiye Diyanet Vakf\i\ \.Isl\^am Ansiklopedisi; see also his 1995 edition, p.~125.
+\item K.~I.~A.~Derouiche, \emph{A list of open problems in number theory posed by Ibn al-Khaww\=am}, arXiv:2511.08400, 2025.
+\item R.~Rashed, \emph{Histoire de l'analyse diophantienne classique}, pp.~136, 151--152.
+\item J.~Blanc, J.~K.~Canci and N.~D.~Elkies, Moduli spaces of quadratic rational maps with a marked periodic point of small order, \emph{IMRN} 2015, Remark~4.9; arXiv:1305.1054.
+\item The LMFDB Collaboration, elliptic curve 124.a1 (Cremona 124a1).
+\item J.~H.~Silverman, \emph{The Arithmetic of Elliptic Curves}, Chapter~VIII, \S9.
+}
+\end{document}
